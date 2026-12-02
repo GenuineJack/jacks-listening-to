@@ -44,11 +44,11 @@ Run the parser, data, and Mini App conformance checks with `npm test`; run `npm 
 
 ## Farcaster Mini App
 
-The canonical Mini App domain is **www.jackslisteningto.com**. Both `/` and `/crate/` carry static `fc:miniapp` (and backward-compatible `fc:frame`) launch metadata, so sharing either URL in a new cast creates a Mini App card. `/` is the manifest's default launch URL.
+The canonical Mini App domain is **jackslisteningto.com**. Both `/` and `/crate/` carry static `fc:miniapp` (and backward-compatible `fc:frame`) metadata whose launch URLs point to that signed domain, so sharing either URL in a new cast creates a Mini App card. `/` is the manifest's default launch URL. The ordinary website's canonical URLs and Spotify OAuth redirect remain on `www`.
 
 The Mini App is the same responsive website, not a separate interface. Only after `sdk.isInMiniApp()` succeeds does `assets/miniapp.js` show Save / Share controls, route Spotify and Discogs links through the host's `openUrl`, and dismiss the splash screen with `ready`. There is no Farcaster sign-in, wallet integration, notification webhook, or automatic posting.
 
-To publish or transfer ownership, generate a **new** account association for `www.jackslisteningto.com` using the [Farcaster manifest tool](https://farcaster.xyz/~/developers/mini-apps/manifest) and replace the three `PENDING_FARCASTER_SIGNATURE` values in `.well-known/farcaster.json`. Never copy an association from another domain, including genuinejack.xyz: the signed payload's `domain` must exactly match `www.jackslisteningto.com` (including `www`). Until those public signature values are supplied, the manifest is intentionally a template and the Mini App is not ownership-verified.
+The checked-in account association is signed for `jackslisteningto.com` by Jack's Farcaster account. Keep its three public signature values intact and keep the manifest's Mini App URLs on that exact domain; changing the app domain requires a new association from the [Farcaster manifest tool](https://farcaster.xyz/~/developers/mini-apps/manifest). Never copy an association from another domain, including genuinejack.xyz. Base64url-decoding the association payload must produce `{"domain":"jackslisteningto.com"}`.
 
 The discovery/feed assets live in `assets/farcaster/`. Use Farcaster's [embed debugger](https://farcaster.xyz/~/developers/mini-apps/embed) and [Mini App debugger](https://farcaster.xyz/~/developers/mini-apps/debug) after deploying and signing. Existing casts keep their original embed metadata; share a new cast after changes.
 

@@ -1,9 +1,8 @@
 import { sdk } from 'https://esm.sh/@farcaster/miniapp-sdk@0.4.0';
 
-const CANONICAL_ORIGIN = 'https://www.jackslisteningto.com';
-const canonicalPageUrl = document.querySelector('link[rel="canonical"]')?.href
-    || (location.pathname.startsWith('/crate/') ? `${CANONICAL_ORIGIN}/crate/` : `${CANONICAL_ORIGIN}/`);
-const isCrate = canonicalPageUrl === `${CANONICAL_ORIGIN}/crate/`;
+const CANONICAL_ORIGIN = 'https://jackslisteningto.com';
+const isCrate = location.pathname.startsWith('/crate/');
+const canonicalPageUrl = isCrate ? `${CANONICAL_ORIGIN}/crate/` : `${CANONICAL_ORIGIN}/`;
 const shareText = isCrate
     ? 'Dig through every record on Jack’s shelf.'
     : 'A new Spotify playlist every season since Fall 2011.';

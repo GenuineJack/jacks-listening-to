@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = path => readFileSync(new URL(path, new URL('../', import.meta.url)), 'utf8');
-const origin = 'https://www.jackslisteningto.com';
+const origin = 'https://jackslisteningto.com';
 const splashUrl = `${origin}/assets/farcaster/splash.png`;
 
 function metaJson(html, name) {
@@ -72,12 +72,14 @@ for (const page of pages) {
     });
 }
 
-test('manifest: complete discovery metadata with explicitly pending ownership', () => {
+test('manifest: complete discovery metadata with signed apex ownership', () => {
     const manifest = JSON.parse(read('.well-known/farcaster.json'));
-    assert.deepEqual(manifest.accountAssociation, {
-        header: 'PENDING_FARCASTER_SIGNATURE',
-        payload: 'PENDING_FARCASTER_SIGNATURE',
-        signature: 'PENDING_FARCASTER_SIGNATURE',
+    const association = manifest.accountAssociation;
+    assert.ok(association.header.length > 20);
+    assert.ok(association.signature.length > 20);
+    assert.ok(!Object.values(association).includes('PENDING_FARCASTER_SIGNATURE'));
+    assert.deepEqual(JSON.parse(Buffer.from(association.payload, 'base64url').toString('utf8')), {
+        domain: 'jackslisteningto.com',
     });
     assert.equal('frame' in manifest, false);
     assert.equal('frames' in manifest, false);

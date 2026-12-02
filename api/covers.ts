@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { coverFor } from "./_spotify-cover";
+import { coverFor } from "./_spotify-cover.js";
 
 /*
  * Cover art for the archive grid.
