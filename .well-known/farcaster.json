@@ -1,0 +1,33 @@
+{
+  "accountAssociation": {
+    "header": "PENDING_FARCASTER_SIGNATURE",
+    "payload": "PENDING_FARCASTER_SIGNATURE",
+    "signature": "PENDING_FARCASTER_SIGNATURE"
+  },
+  "miniapp": {
+    "version": "1",
+    "name": "Jack’s Listening To",
+    "homeUrl": "https://www.jackslisteningto.com/",
+    "iconUrl": "https://www.jackslisteningto.com/assets/farcaster/icon.png",
+    "splashImageUrl": "https://www.jackslisteningto.com/assets/farcaster/splash.png",
+    "splashBackgroundColor": "#14100c",
+    "subtitle": "Seasonal playlists and vinyl",
+    "description": "A new Spotify playlist every season since Fall 2011, plus every record on Jack’s shelf.",
+    "screenshotUrls": [
+      "https://www.jackslisteningto.com/assets/farcaster/screenshot-seasons.png",
+      "https://www.jackslisteningto.com/assets/farcaster/screenshot-crate.png"
+    ],
+    "primaryCategory": "music",
+    "tags": [
+      "music",
+      "spotify",
+      "playlists",
+      "vinyl"
+    ],
+    "heroImageUrl": "https://www.jackslisteningto.com/og-image.jpg",
+    "tagline": "Every season since Fall 2011",
+    "ogTitle": "Jack’s Listening To",
+    "ogDescription": "Seasonal playlists since Fall 2011 and the record collection.",
+    "ogImageUrl": "https://www.jackslisteningto.com/assets/farcaster/og.png"
+  }
+}
