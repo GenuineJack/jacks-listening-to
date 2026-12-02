@@ -87,4 +87,5 @@ window.SEASON_PLAYLISTS = [
     { season: 'Spring', year: 2026, id: '0Q0vYgP2PyBtqLq2EonVS0' },
     { season: 'Summer', year: 2026, id: '2H7WgezNfuDizPqDX7lmMb' },
     { season: 'Fall',   year: 2026, id: '2w3QJpOhUv0K28TsMM1WnG' },
+    { season: 'Winter', year: 2026, id: '5jHZhDfGN3ZNuCCrErr0LL' },
 ];
