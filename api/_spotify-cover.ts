@@ -31,10 +31,12 @@ function validSpotifyCdnUrl(value: string): string | null {
   try {
     const url = new URL(decodeHtmlEntities(value).trim());
     const hostname = url.hostname.toLowerCase();
-    if (
-      url.protocol !== "https:" ||
-      (hostname !== "spotifycdn.com" && !hostname.endsWith(".spotifycdn.com"))
-    ) {
+    const spotifyImageHost =
+      hostname === "spotifycdn.com" ||
+      hostname.endsWith(".spotifycdn.com") ||
+      hostname === "scdn.co" ||
+      hostname.endsWith(".scdn.co");
+    if (url.protocol !== "https:" || !spotifyImageHost) {
       return null;
     }
     return url.href;
@@ -104,11 +106,7 @@ export async function coverFor(id: string, fetchImpl: FetchImpl = fetch): Promis
     if (typeof data.thumbnail_url !== "string") return null;
     const url = data.thumbnail_url.trim();
     if (!url) return null;
-    try {
-      return new URL(url).protocol === "https:" ? url : null;
-    } catch {
-      return null;
-    }
+    return validSpotifyCdnUrl(url);
   } catch {
     return null;
   }

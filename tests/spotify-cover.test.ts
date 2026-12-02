@@ -27,9 +27,13 @@ test("extracts a single-quoted og:image with content before property and decodes
   );
 });
 
-test("accepts the bare spotifycdn.com host and numeric HTML entities", () => {
+test("accepts Spotify image hosts and numeric HTML entities", () => {
   const html = `<meta property="og:image" content="https:&#47;&#47;spotifycdn.com&#47;image&#47;abc">`;
   assert.equal(extractPlaylistOgImage(html), "https://spotifycdn.com/image/abc");
+  assert.equal(
+    extractPlaylistOgImage(`<meta property="og:image" content="https://i.scdn.co/image/abc">`),
+    "https://i.scdn.co/image/abc",
+  );
 });
 
 test("ignores unrelated, insecure, malformed, and lookalike-host images", () => {
@@ -38,7 +42,7 @@ test("ignores unrelated, insecure, malformed, and lookalike-host images", () => 
     <meta property="og:image" content="http://image-cdn-fa.spotifycdn.com/image/http">
     <meta property="og:image" content="https://spotifycdn.com.evil.example/image/lookalike">
     <meta property="og:image" content="not a URL">
-    <meta property="og:image" content="https://i.scdn.co/image/not-allowed-here">
+    <meta property="og:image" content="https://i.scdn.co.evil.example/image/lookalike">
     <meta property="og:image" content="${COVER}">
   `;
   assert.equal(extractPlaylistOgImage(html), COVER);
@@ -112,6 +116,9 @@ test("returns null for oEmbed HTTP errors, invalid JSON, and unsafe URLs", async
     oembedResponse(COVER, 503),
     new Response("not json"),
     oembedResponse("http://image-cdn-fa.spotifycdn.com/image/insecure"),
+    oembedResponse("https://images.example.com/image/off-platform"),
+    oembedResponse("https://spotifycdn.com.evil.example/image/lookalike"),
+    oembedResponse("https://i.scdn.co.evil.example/image/lookalike"),
     oembedResponse(null),
   ]) {
     let calls = 0;
