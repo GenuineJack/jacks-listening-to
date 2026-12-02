@@ -11,7 +11,9 @@ Static pages on Vercel, plus a few small serverless functions in `api/`.
 | `/season-puller.html` | Admin tool that rebuilds `songs_data.csv` (not linked from the site) |
 | `playlists.js` | **The one list of seasons.** The home page and the puller both read it |
 | `songs_data.csv` | Track-level data behind the “by the numbers” section |
-| `assets/` | Shared listening-bar stylesheet and self-hosted fonts (Fraunces, DM Sans; OFL) |
+| `assets/` | Shared listening-bar stylesheet, self-hosted fonts (Big Shoulders Display, Archivo, Space Mono), and Farcaster artwork |
+| `assets/miniapp.js` | Opt-in Farcaster Mini App startup and host actions; normal web browsing stays unchanged |
+| `.well-known/farcaster.json` | Mini App discovery metadata and domain account association |
 
 Old paths redirect: `/seasons/…` → `/`, `/collection` → `/crate/`, `/explorer` → `/`.
 
@@ -36,7 +38,19 @@ Old paths redirect: `/seasons/…` → `/`, `/collection` → `/crate/`, `/explo
 | `SPOTIFY_REFRESH_TOKEN` (optional) | Bootstrap for the now-playing card if the Airtable row is empty | Paste the token into Airtable instead |
 | `SITE_ORIGIN` (optional) | Overrides `https://www.jackslisteningto.com` in the puller’s Spotify redirect URI | Defaults to www |
 
-The cover art on the seasons grid (`/api/covers`) needs no keys. It uses Spotify’s public oEmbed endpoint.
+The cover art on the seasons grid (`/api/covers`) needs no keys. It reads `og:image` from each public Spotify playlist page, uses Spotify's public oEmbed endpoint as a fallback, and caches complete responses at the edge for up to an hour. This avoids stale artwork that oEmbed sometimes returns on its own.
+
+Run the parser, data, and Mini App conformance checks with `npm test`; run `npm run typecheck` for the serverless TypeScript functions.
+
+## Farcaster Mini App
+
+The canonical Mini App domain is **www.jackslisteningto.com**. Both `/` and `/crate/` carry static `fc:miniapp` (and backward-compatible `fc:frame`) launch metadata, so sharing either URL in a new cast creates a Mini App card. `/` is the manifest's default launch URL.
+
+The Mini App is the same responsive website, not a separate interface. Only after `sdk.isInMiniApp()` succeeds does `assets/miniapp.js` show Save / Share controls, route Spotify and Discogs links through the host's `openUrl`, and dismiss the splash screen with `ready`. There is no Farcaster sign-in, wallet integration, notification webhook, or automatic posting.
+
+To publish or transfer ownership, generate a **new** account association for `www.jackslisteningto.com` using the [Farcaster manifest tool](https://farcaster.xyz/~/developers/mini-apps/manifest) and replace the three `PENDING_FARCASTER_SIGNATURE` values in `.well-known/farcaster.json`. Never copy an association from another domain, including genuinejack.xyz: the signed payload's `domain` must exactly match `www.jackslisteningto.com` (including `www`). Until those public signature values are supplied, the manifest is intentionally a template and the Mini App is not ownership-verified.
+
+The discovery/feed assets live in `assets/farcaster/`. Use Farcaster's [embed debugger](https://farcaster.xyz/~/developers/mini-apps/embed) and [Mini App debugger](https://farcaster.xyz/~/developers/mini-apps/debug) after deploying and signing. Existing casts keep their original embed metadata; share a new cast after changes.
 
 ## Spotify app settings
 
