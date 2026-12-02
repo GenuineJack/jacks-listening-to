@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { coverFor } from "./_spotify-cover";
 
 /*
  * Cover art for the archive grid.
  *
- * Spotify's oEmbed endpoint returns a playlist's cover with no credentials,
- * but it is meant for servers, so the page asks here and this asks Spotify.
- * The answer is edge-cached for a day: covers rarely change, and one cached
- * response serves every visitor.
+ * The public playlist page carries fresher art than oEmbed. Both are public,
+ * so the page asks here and this asks Spotify without browser CORS limits.
+ * Responses are briefly browser-cached and longer edge-cached.
  *
  *   GET /api/covers?ids=<id>,<id>,...   →   { covers: { <id>: <image url> } }
  *
@@ -14,28 +14,9 @@ import type { IncomingMessage, ServerResponse } from "node:http";
  * to a plain tile for it.
  */
 
-const OEMBED = "https://open.spotify.com/oembed?url=";
 const ID_RE = /^[A-Za-z0-9]{22}$/;
 const MAX_IDS = 120;
 const CONCURRENCY = 8;
-const UPSTREAM_TIMEOUT_MS = 5000;
-
-async function coverFor(id: string): Promise<string | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
-  try {
-    const target = encodeURIComponent(`https://open.spotify.com/playlist/${id}`);
-    const response = await fetch(`${OEMBED}${target}`, { signal: controller.signal });
-    if (!response.ok) return null;
-    const data = (await response.json()) as { thumbnail_url?: string };
-    const url = data.thumbnail_url?.trim();
-    return url && url.startsWith("https://") ? url : null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -70,12 +51,11 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   const complete = Object.keys(covers).length === ids.length;
   res.statusCode = 200;
-  /* A partial answer (Spotify hiccup) is cached briefly so it heals itself;
-     a complete one is held for a day. */
+  /* Partial responses revalidate sooner so a Spotify hiccup can heal itself. */
   res.setHeader(
     "Cache-Control",
     complete
-      ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+      ? "public, max-age=300, s-maxage=3600, stale-while-revalidate=300"
       : "public, max-age=60, s-maxage=300",
   );
   res.end(JSON.stringify({ covers }));
